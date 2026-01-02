@@ -1,0 +1,165 @@
+---
+title: "Module 15"
+author: "Peyton Hall"
+date: "12/08/2025"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r}
+aspirin <- data.frame(Treatment = c("Aspirin", "Placebo"),
+                      MI = c(104, 189), subjects = c(11037, 11034))
+aspirin
+
+# 0 = Aspirin, 1 = Placebo
+treatmenttype <- c(0,1)
+mod.fit <- glm(formula = MI/subjects ~ treatmenttype,
+               family = binomial(link = logit), data = aspirin,
+               weights = subjects)
+mod.fit
+
+exp(mod.fit$coefficients[2])
+1/exp(mod.fit$coefficients[2])
+
+beta.ci <- confint.default(object = mod.fit, parm = "treatmenttype",
+                           level = 0.95)
+beta.ci
+as.numeric(exp(beta.ci))
+as.numeric(rev(1/exp(beta.ci)))
+
+alpha <- 0.05
+predict.data <- data.frame(treatmenttype = c(0,1))
+predict.data
+
+linear.pred <- predict(object = mod.fit, newdata = predict.data,
+                       type = "link", se = TRUE)
+linear.pred
+
+pi.hat <- exp(linear.pred$fit) / (1 + exp(linear.pred$fit))
+pi.hat
+
+CI.lin.pred.aspirin <- linear.pred$fit[1] +
+  qnorm(p = c(alpha/2, 1 - alpha/2)) * linear.pred$se[1]
+CI.lin.pred.placebo <- linear.pred$fit[2] +
+  qnorm(p = c(alpha/2, 1 - alpha/2)) * linear.pred$se[2]
+
+# CI for aspirin
+round(exp(CI.lin.pred.aspirin) / (1 + exp(CI.lin.pred.aspirin)), 4)
+
+# CI for placebo
+round(exp(CI.lin.pred.placebo) / (1 + exp(CI.lin.pred.placebo)), 4)
+```
+
+```{r}
+aspirin <- data.frame(Treatment = c("Aspirin", "Placebo"),
+                      MI = c(104, 189),
+                      subjects = c(11037, 11034))
+
+treatmenttype <- c(0, 1)
+
+mod.fit <- glm(MI/subjects ~ treatmenttype,
+               family = binomial(link = "logit"),
+               data = aspirin,
+               weights = subjects)
+
+# coefficients (part a)
+coef(mod.fit)
+
+# odds ratio and inverted OR (parts c & d)
+beta <- coef(mod.fit)["treatmenttype"]
+OR <- exp(beta)
+invOR <- 1 / OR
+OR
+invOR
+(1 - invOR) * 100   # percent reduction
+
+# CI for beta, OR, and inverted OR (part e)
+beta.ci <- confint.default(mod.fit, parm = "treatmenttype", level = 0.95)
+beta.ci
+OR.ci <- exp(beta.ci)
+invOR.ci <- rev(1 / OR.ci)
+OR.ci
+invOR.ci
+
+```
+
+```{r gingko.r}
+ginkgo <- data.frame(Treatment = c("Ginkgo", "Placebo"), success =
+                       c(1299, 1247), trials = c(1545, 1524))
+ginkgo
+
+# 0 = Ginkgo, 1 = Placebo
+treatmenttype <- c(0,1)
+mod.fit <- glm(formula = success/trials ~ treatmenttype, 
+               weights = trials, family = binomial(link = logit),
+               data = ginkgo)
+mod.fit
+
+exp(mod.fit$coefficients[2])
+1/exp(mod.fit$coefficients[2])
+
+beta.ci <- confint.default(object = mod.fit, parm = "treatmenttype",
+                           level = 0.95)
+beta.ci
+
+as.numeric(exp(beta.ci))
+as.numeric(rev(1/exp(beta.ci)))
+
+alpha <- 0.05
+predict.data <- data.frame(treatmenttype = c(0,1))
+predict.data
+linear.pred <- predict(object = mod.fit, newdata = predict.data,
+                       type = "link", se = TRUE)
+linear.pred
+
+pi.hat <- exp(linear.pred$fit)/(1 + exp(linear.pred$fit))
+pi.hat
+
+CI.lin.pred.ginkgo <- linear.pred$fit[1] + 
+  qnorm(p = c(alpha/2, 1 - alpha/2)) * linear.pred$se[1]
+CI.lin.pred.placebo <- linear.pred$fit[2]+
+  qnorm(p = c(alpha/2, 1 - alpha/2)) * linear.pred$se[2]
+
+# CI for ginkgo
+round(exp(CI.lin.pred.ginkgo) / (1 + exp(CI.lin.pred.ginkgo)), 4)
+
+# CI for placebo
+round(exp(CI.lin.pred.placebo) / (1 + exp(CI.lin.pred.placebo)), 4)
+```
+
+```{r AZT.R}
+Z <- c(1, 1, 0, 0)
+X <- c(1, 0, 1, 0)
+symptoms <- c(14, 32, 11, 12)
+patients <- c(107, 113, 63, 55)
+AIDS.study <- data.frame(Z, X, symptoms, patients)
+AIDS.study
+
+mod.fit.inter <- glm(formula = symptoms/patients ~ X + Z + X:Z,
+                     family = binomial(link = logit), data = AIDS.study,
+                     weight = patients)
+summary(mod.fit.inter)
+
+library(package = car)
+Anova(mod.fit.inter)
+
+predict.data <- data.frame(X = 0, Z = 0)
+predict(object = mod.fit.inter, newdata = predict.data,
+        type = "response")
+
+predict.data <- data.frame(X = 1, Z = 0)
+predict(object = mod.fit.inter, newdata = predict.data, 
+        type = "response")
+
+predict.data <- data.frame(X = 0, Z = 1)
+predict(object = mod.fit.inter, newdata = predict.data, 
+        type = "response")
+
+predict.data <- data.frame(X = 1, Z = 1)
+predict(object = mod.fit.inter, newdata = predict.data, 
+        type = "response")
+```
+
